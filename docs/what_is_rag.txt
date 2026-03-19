@@ -1,0 +1,42 @@
+What is Retrieval-Augmented Generation (RAG)?
+
+Retrieval-Augmented Generation, or RAG, is an AI architecture pattern that
+improves the accuracy and relevance of large language model (LLM) responses
+by grounding them in external knowledge.
+
+How RAG works — the three-step loop:
+
+1. RETRIEVE — When a user asks a question, the system searches a knowledge
+   base (often a vector database) for the most relevant documents or
+   passages. This uses semantic similarity: the question and the documents
+   are converted into numerical vectors (embeddings), and the closest
+   matches are returned.
+
+2. AUGMENT — The retrieved passages are inserted into the LLM's prompt as
+   context. This gives the model specific, up-to-date information it may
+   not have seen during training.
+
+3. GENERATE — The LLM reads the augmented prompt and produces an answer
+   that is grounded in the retrieved evidence, reducing hallucination.
+
+Why RAG matters:
+
+- Accuracy: answers are backed by real documents, not just model memory.
+- Freshness: new documents can be ingested at any time without retraining.
+- Transparency: the system can cite which documents it used.
+- Cost: cheaper than fine-tuning a model on proprietary data.
+
+RAG vs. fine-tuning:
+
+Fine-tuning bakes knowledge into the model's weights. RAG keeps knowledge
+external and looks it up at query time. RAG is generally preferred when the
+knowledge base changes often or when auditability is important.
+
+Common RAG components:
+
+- Document loader: reads PDFs, Word docs, text files, etc.
+- Text splitter: breaks long documents into overlapping chunks.
+- Embedding model: converts text into dense vectors.
+- Vector store: indexes and searches those vectors (e.g. ChromaDB, FAISS).
+- LLM: generates the final answer from the retrieved context.
+- Orchestration framework: ties the pipeline together (e.g. LangChain).

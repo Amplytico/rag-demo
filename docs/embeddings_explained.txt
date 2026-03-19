@@ -1,0 +1,45 @@
+Understanding Embeddings in RAG Systems
+
+An embedding is a numerical representation of text as a dense vector — a
+list of floating-point numbers (e.g. 384 dimensions for all-MiniLM-L6-v2).
+
+Why embeddings matter for RAG:
+
+Traditional keyword search (like SQL LIKE or simple grep) fails when the
+user's phrasing differs from the document's wording. Embeddings solve this
+by capturing meaning, not just words. Two sentences with similar meaning
+will have vectors that are close together in the embedding space, even if
+they share zero words in common.
+
+How embedding models work:
+
+1. A pre-trained transformer model reads the input text.
+2. The model's internal representations are pooled into a single vector.
+3. That vector is normalized so comparisons use cosine similarity.
+
+Popular embedding models:
+
+- all-MiniLM-L6-v2: open-source, 384 dimensions, fast, good quality.
+  Runs locally with no API key required.
+- OpenAI text-embedding-ada-002: 1536 dimensions, cloud-hosted, requires
+  an API key. High quality but adds latency and cost.
+- Cohere embed-v3: 1024 dimensions, cloud-hosted. Supports multilingual.
+
+Choosing chunk size:
+
+The embedding model has a maximum token limit (typically 256-512 tokens).
+Documents are split into chunks that fit within this limit. Overlapping
+chunks (e.g. 200-token overlap) help preserve context across boundaries.
+
+Similarity search:
+
+Once documents are embedded and stored in a vector database, a user's
+question is embedded with the same model. The database returns the top-k
+nearest vectors using cosine similarity or L2 distance. These are the
+chunks most likely to contain the answer.
+
+Key trade-offs:
+
+- More dimensions = richer representation but slower search.
+- Larger chunks = more context per result but less precision.
+- Higher k = more recall but potentially noisier context for the LLM.

@@ -1,0 +1,65 @@
+Standard RAG vs. Agentic RAG
+
+There are two main approaches to building a RAG system: a standard
+single-pass chain and an agentic multi-step loop. This document explains
+the differences, trade-offs, and when to use each.
+
+Standard RAG (single-pass chain):
+
+The simplest RAG architecture follows a fixed pipeline:
+  Question -> Retrieve -> Prompt -> LLM -> Answer
+
+Steps:
+1. The user asks a question.
+2. The retriever searches the vector store for the top-k relevant chunks.
+3. The chunks are inserted into the LLM prompt as context.
+4. The LLM generates an answer in a single call.
+
+Pros:
+- Fast: one retrieval + one LLM call.
+- Predictable: the pipeline is deterministic.
+- Easy to debug: you can inspect the retrieved chunks and the prompt.
+
+Cons:
+- No reasoning: the LLM cannot decide it needs more information.
+- No tool use: cannot do math, call APIs, or search the web.
+- Fragile: if the first retrieval misses, the answer will be wrong.
+
+Agentic RAG (multi-step reasoning):
+
+An agentic RAG system wraps the LLM in an agent loop:
+  Question -> Plan -> Act (use tools) -> Reflect -> (repeat) -> Answer
+
+Steps:
+1. The user asks a question.
+2. The agent PLANS which tools to use.
+3. The agent ACTS by calling tools (vector search, calculator, web search).
+4. The agent REFLECTS on the tool results and decides if it has enough
+   information or needs another tool call.
+5. Steps 2-4 repeat until the agent is satisfied.
+6. The agent produces a final synthesized answer.
+
+Pros:
+- Multi-step reasoning: can break complex questions into sub-queries.
+- Tool use: can calculate, search the web, query databases, etc.
+- Self-correcting: can re-search if the first results are poor.
+- Handles ambiguity: can ask clarifying sub-questions internally.
+
+Cons:
+- Slower: multiple LLM calls per question.
+- Higher cost: more API tokens consumed.
+- Less predictable: the agent's path varies per question.
+- Harder to debug: the reasoning chain can be opaque.
+
+When to use which:
+
+Use Standard RAG when:
+- Questions are straightforward look-ups.
+- Latency and cost matter.
+- The knowledge base is well-curated and comprehensive.
+
+Use Agentic RAG when:
+- Questions require multi-step reasoning or math.
+- The user might ask follow-up questions.
+- You need to combine document knowledge with live data.
+- The knowledge base is large or messy and may need re-ranking.
